@@ -1,0 +1,40 @@
+# French income-tax quotient benchmark on Apple M5, macOS 27.2.1
+# Catala source d81ec613b446434a484339f8d6ff8e447081cc17
+# Catala examples cf4c5ea4143f9f9c759628dd4bf94fd29bcdc4f0
+# Wall time includes buffered input reads, evaluation, and checksum calculation.
+# The Icarus $finish line reports simulated time. Use wall= for elapsed time.
+
+$ shasum -a 256 cases.bin
+768f276ea4498329b058f685ef5957ccb8206813a159cee2ea3ffa9d0a7c39a4  cases.bin
+
+$ python3 src/run.py --rows 100000 --json results/pilot.json
+$ ./native 100000
+rows=100000 checksum=0717798c103ef62b
+wall=0.011340s user=0.003847s sys=0.002528s rows/s=8,818,082
+
+$ ./obj_tax/Vcatala_CalculRevenuQuotiente 100000
+rows=100000 checksum=0717798c103ef62b
+wall=0.006551s user=0.003261s sys=0.001280s rows/s=15,264,458
+
+$ vvp benchmark.vvp +rows=100000
+rows=100000 checksum=0717798c103ef62b
+icarus.sv:58: $finish called at 100000 (1s)
+wall=0.913934s user=0.886003s sys=0.012408s rows/s=109,417
+
+All three checksums match.
+
+$ python3 src/run.py --json results/full.json
+$ ./native 10000000
+rows=10000000 checksum=1c777affef26edfb
+wall=0.285371s user=0.269268s sys=0.013043s rows/s=35,042,118
+
+$ ./obj_tax/Vcatala_CalculRevenuQuotiente 10000000
+rows=10000000 checksum=1c777affef26edfb
+wall=0.344325s user=0.330284s sys=0.011560s rows/s=29,042,340
+
+$ vvp benchmark.vvp +rows=10000000
+rows=10000000 checksum=1c777affef26edfb
+icarus.sv:58: $finish called at 10000000 (1s)
+wall=89.815315s user=89.282832s sys=0.413542s rows/s=111,340
+
+All three checksums match.

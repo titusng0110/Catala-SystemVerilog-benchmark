@@ -1,0 +1,5 @@
+/build/
+/cases.bin
+/examples/
+/results/
+__pycache__/
