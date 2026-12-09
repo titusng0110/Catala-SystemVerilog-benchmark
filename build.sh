@@ -11,7 +11,7 @@ compiler="$prefix/bin/catala"
 clerk="$prefix/bin/clerk"
 stdlib="$prefix/lib/catala/runtime"
 export OCAMLPATH="$prefix/lib${OCAMLPATH:+:$OCAMLPATH}"
-examples_revision=cf4c5ea4143f9f9c759628dd4bf94fd29bcdc4f0
+examples_revision=7a54cf7ab49c374352e3aa6508bf06f71212e3c6
 
 cd "$root"
 mkdir -p build results
@@ -40,7 +40,7 @@ fi
 python3 - <<'PY_HASH'
 from hashlib import sha256
 from pathlib import Path
-expected = "1d66dd2bceae2abe2feb5352a07ab4a3966e32fbef3439a3917393067dc295d9"
+expected = "8110d1bf37ed577a2cf086f33a565d3b4d35ec7ccace8458cdddbe2755b17897"
 if sha256(Path("build/tax.sv").read_bytes()).hexdigest() != expected:
     raise SystemExit("Generated RTL differs from the pinned benchmark. Check the Catala revision and input packing.")
 PY_HASH
