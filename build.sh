@@ -50,5 +50,8 @@ cd build
 "${CXX:-c++}" -O3 -std=c++17 -o generate ../src/generate.cpp
 ./generate
 iverilog -g2012 -s bench -o benchmark.vvp tax.sv ../src/icarus.sv
-verilator --cc --exe --build -j 6 -CFLAGS "-O3" \
+verilator --cc --exe --build -j 6 --threads 1 -CFLAGS "-O3 -std=c++17" \
   --top-module catala_CalculRevenuQuotiente --Mdir obj_tax tax.sv "$root/src/verilator.cpp"
+verilator --cc --exe --build -j 6 --threads 8 -Wno-fatal \
+  -CFLAGS "-O3 -std=c++17 -DBENCH_MODEL_THREADS=8" \
+  --top-module catala_CalculRevenuQuotiente --Mdir obj_tax_t8 tax.sv "$root/src/verilator.cpp"

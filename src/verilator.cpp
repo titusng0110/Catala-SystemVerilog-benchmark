@@ -5,6 +5,10 @@
 #include <cstdio>
 #include <cstdlib>
 
+#ifndef BENCH_MODEL_THREADS
+#define BENCH_MODEL_THREADS 1
+#endif
+
 static uint32_t u32(const unsigned char *p) {
     return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) |
            (uint32_t(p[2]) << 8) | uint32_t(p[3]);
@@ -34,7 +38,10 @@ int main(int argc, char **argv) {
     std::array<unsigned char, chunk * 16> data;
     FILE *file = std::fopen("../cases.bin", "rb");
     if (!file) return 1;
-    Vcatala_CalculRevenuQuotiente dut;
+    VerilatedContext context;
+    context.threads(BENCH_MODEL_THREADS);
+    Vcatala_CalculRevenuQuotiente dut{&context};
+    if (dut.threads() != BENCH_MODEL_THREADS) return 4;
     for (unsigned i = 0; i < 9; i++) dut.in_revenu[i] = 0;
     for (unsigned i = 0; i < 4; i++) {
         dut.in_deduction[i] = 0;

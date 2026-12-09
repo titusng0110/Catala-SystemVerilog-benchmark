@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure three batch runners on the same binary input stream."""
+"""Measure four engine configurations on the same binary input stream."""
 
 import argparse
 import json
@@ -11,19 +11,26 @@ import time
 from pathlib import Path
 
 
-def run(root: Path, rows: int) -> dict:
-    commands = {
+def commands_for(rows: int) -> dict:
+    return {
         "Catala native OCaml": ["./native", str(rows)],
-        "Verilator": ["./obj_tax/Vcatala_CalculRevenuQuotiente", str(rows)],
+        "Verilator (--threads 1)": ["./obj_tax/Vcatala_CalculRevenuQuotiente", str(rows)],
+        "Verilator (--threads 8)": ["./obj_tax_t8/Vcatala_CalculRevenuQuotiente", str(rows)],
         "Icarus Verilog": ["vvp", "benchmark.vvp", f"+rows={rows}"],
     }
-    # Fill the OS page cache before measuring any of the three runners.
+
+
+def run(root: Path, rows: int) -> dict:
+    # Fill the OS page cache before measuring any runner.
     with (root / "cases.bin").open("rb") as dataset:
         while dataset.read(1 << 20):
             pass
+    # Exclude first-launch overhead consistently for all four executables.
+    for command in commands_for(min(rows, 1000)).values():
+        subprocess.run(command, cwd=root / "build", capture_output=True, check=True)
 
     results = {}
-    for name, command in commands.items():
+    for name, command in commands_for(rows).items():
         print(f"$ {shlex.join(command)}", flush=True)
         start_cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
         start_wall = time.perf_counter()
@@ -48,7 +55,7 @@ def run(root: Path, rows: int) -> dict:
               f"rows/s={rows / seconds:,.0f}\n", flush=True)
     if len({result["checksum"] for result in results.values()}) != 1:
         raise SystemExit("Result checksums differ")
-    print("All three checksums match.", flush=True)
+    print("All four checksums match.", flush=True)
     return results
 
 

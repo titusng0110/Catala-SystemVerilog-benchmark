@@ -13,21 +13,21 @@ supported scope.
 
 | Engine | Wall time | Cases per second |
 | --- | ---: | ---: |
-| Catala compiled to native OCaml | 0.285371 s | 35,042,118 |
-| Verilator C++ model | 0.344325 s | 29,042,340 |
-| Icarus Verilog (`vvp`) | 89.815315 s | 111,340 |
+| Catala native OCaml | 0.274098 s | 36,483,246 |
+| Icarus Verilog | 90.345999 s | 110,686 |
+| Verilator (--threads 1) | 0.251516 s | 39,758,856 |
+| Verilator (--threads 8) | 0.266554 s | 37,515,833 |
 
-Each engine processed all 10,000,000 cases and returned the same rolling
+Each configuration processed all 10,000,000 cases and returned the same rolling
 checksum, `1c777affef26edfb`. The checksum incorporates all four logical output
-fields in dataset order. Both RTL runners check the `fatal` output on every
+fields in dataset order. The RTL runners check the `fatal` output on every
 case.
 
-On this scope and machine, **Verilator processed about 261× as many cases per
-second as Icarus**. Native OCaml processed about **1.21× as many cases per
-second as Verilator**. These timings measure one batch run per engine. They
-include buffered input reads, decoding, evaluation, and checksum computation.
-Build time and dataset generation are outside the measured interval. The
-Catala baseline uses the compiler's native OCaml output.
+The eight-thread Verilator configuration took **6.0% longer**
+than the single-thread configuration on this run. Each configuration reads
+the cases sequentially through one model instance. Wall time includes
+buffered input reads, decoding, evaluation, and checksum computation. Build
+time, dataset generation, and the executable warm-up are excluded.
 
 The unrounded timing and checksum output are in [output.txt](output.txt).
 
@@ -48,15 +48,18 @@ python3 src/run.py --json results/full.json | tee output.txt
 
 The build script checks out `catala-examples` at
 `cf4c5ea4143f9f9c759628dd4bf94fd29bcdc4f0`, builds the native tax module through
-Clerk, emits the selected SystemVerilog scope, and builds both RTL runners. It
-generates a 160,000,000-byte dataset using seed `0xca7a1a2026`. Each big-endian
+Clerk, emits the selected SystemVerilog scope, and builds the Icarus runner
+and both Verilator configurations. It generates a 160,000,000-byte dataset using seed `0xca7a1a2026`. Each big-endian
 row uses 16 bytes and contains the income and deduction in cents, the tax year,
 the normal due year, the tax regime, the income timing, and the income category.
 The generator also varies the annuity subtype when that category applies.
 
-The benchmark warms the dataset's page cache before running the engines
-sequentially. Each engine reuses one loaded program or circuit model for the
-whole batch. To check the setup quickly, run `python3 src/run.py --rows 100000`.
+The benchmark warms the dataset's page cache and runs a 1,000-case warm-up
+on each executable before timing. Every configuration reads the same input
+stream sequentially and reuses one program or circuit model for the full
+batch. The Verilator comparison changes only the generated model's
+[`--threads` setting](https://verilator.org/guide/latest/exe_verilator.html#cmdoption-threads).
+To check the setup quickly, run `python3 src/run.py --rows 100000`.
 
 ## Measurement environment
 
